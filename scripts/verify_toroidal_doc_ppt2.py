@@ -160,7 +160,16 @@ def verify_theorem_5_1_sic_povm_exact() -> None:
     # Check Parseval |A|^2 + |B|^2 + |C|^2 = 9
     parseval = sp.expand_complex(A * sp.conjugate(A) + B * sp.conjugate(B) + C * sp.conjugate(C))
     assert sp.trigsimp(parseval - 9) == 0
-    # Check A*conj(B) + B*conj(C) + C*conj(A) = 0
+    # Check A*conj(B) + B*conj(C) + C*conj(A) = 3*(|w1|^2 + w^2*|w2|^2 + w*|w3|^2) = 0
+    x1, x2, x3 = sp.symbols("x1 x2 x3", complex=True)
+    Ax = x1 + x2 + x3
+    Bx = x1 + w * x2 + w**2 * x3
+    Cx = x1 + w**2 * x2 + w * x3
+    dft_id = sp.expand(
+        Ax * sp.conjugate(Bx) + Bx * sp.conjugate(Cx) + Cx * sp.conjugate(Ax)
+        - 3 * (x1 * sp.conjugate(x1) + w**2 * x2 * sp.conjugate(x2) + w * x3 * sp.conjugate(x3))
+    )
+    assert sp.simplify(dft_id) == 0
     zero_var = sp.expand_complex(A * sp.conjugate(B) + B * sp.conjugate(C) + C * sp.conjugate(A))
     assert sp.trigsimp(zero_var) == 0
     # Check |C|^2 - |B|^2 = 2*sqrt(3) * Im(conj(w1)*w2 + conj(w2)*w3 + conj(w3)*w1)
@@ -274,13 +283,12 @@ def verify_theorem_6_1_doc_composition_and_bistochastic() -> None:
     a_pair = (sp.sqrt(3) - 1) / 2
     m_pair = (1 - a_pair) / 3
     assert sp.simplify(D.subs(a, a_pair) - 6 * m_pair**2) == 0
-    # Check our d=4 two-circle toroidal-core threshold (2K = 2 + sqrt(2)):
-    # Solve O(a) = (2 + sqrt(2)) a^2 and D(a) = (2 + sqrt(2)) a^2 -> verify strictly > 1/4!
+    # Check D(a) - O(a) = (4a - 1)^2 / 9 >= 0 and exact closed-form threshold a_*(2+sqrt(2)):
+    assert sp.simplify(D - O - (4 * a - 1) ** 2 / 9) == 0
     K2_ours = 2 + sp.sqrt(2)
-    sol_O = [s for s in sp.solve(sp.Eq(O, K2_ours * a**2), a) if s.evalf() > 0][0]
-    sol_D = [s for s in sp.solve(sp.Eq(D, K2_ours * a**2), a) if s.evalf() > 0][0]
-    assert sp.simplify(sol_O - sp.Rational(1, 4)) > 0
-    assert sp.simplify(sol_D - sp.Rational(1, 4)) > 0
+    a_star_exact = (1 + 3 * sp.sqrt(5 + 2 * sp.sqrt(2))) / (22 + 9 * sp.sqrt(2))
+    assert sp.simplify(O.subs(a, a_star_exact) - K2_ours * a_star_exact**2) == 0
+    assert sp.simplify(a_star_exact - sp.Rational(1, 4)) > 0
     # Also check rank-1 / unbiased ALL-DIMENSION zero-gap bistochastic theorem!
     # For any d >= 2 and a in [1/d, 1/(1+sqrt(d-1))], with theta = 1 and m = (1-a)/(d-1):
     # D_rem = a^2 + (1-a)^2/(d-1) - (d-1)*m^2 = a^2 identically,

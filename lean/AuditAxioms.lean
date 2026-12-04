@@ -1,4 +1,4 @@
--- Executable Lean 4.36.0 axiom audit for all 14 theorems in ToroidalElliptopeDOC.lean.
+-- Executable Lean 4.36.0 axiom audit for all 21 declarations in ToroidalElliptopeDOC.lean.
 -- Note: in Lean 4, `--` starts a comment, whereas `#print axioms <decl>` is an
 -- executable Lean 4 kernel command that prints the exact axiom dependencies of `<decl>`.
 -- Reproduce from the repository root (or AIRR paper directory) via:

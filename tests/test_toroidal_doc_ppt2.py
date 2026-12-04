@@ -9,6 +9,7 @@ def _load_verifier():
     here = Path(__file__).resolve().parent
     candidates = [
         here.parent / "scripts" / "verify_toroidal_doc_ppt2.py",
+        here.parent / "verify_toroidal_doc_ppt2.py",
         here / "verify_toroidal_doc_ppt2.py",
     ]
     for path in candidates:
